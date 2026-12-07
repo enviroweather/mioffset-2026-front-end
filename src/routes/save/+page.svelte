@@ -104,9 +104,9 @@
 	// Matches the stroke colors mapRenderLayers.js assigns on the map, so the
 	// exported file reads the same way in Google Earth as it does on screen.
 	const KML_COLORS = {
-		"1.5% Frequency": "#22c55e",
-		"3% Frequency": "#3b82f6",
-		"5% Frequency": "#ef4444",
+		"Frequency: 1.5%": "#22c55e",
+		"Frequency: 3%": "#3b82f6",
+		"Frequency: 5%": "#ef4444",
 		"Source Location": "#f59e0b",
 	};
 
