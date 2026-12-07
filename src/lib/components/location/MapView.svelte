@@ -328,8 +328,24 @@
 		return marker;
 	}
 
+	// Leaflet renders tooltip content as HTML, and the name is free text the user
+	// types (or that arrives in a shared link), so it must not be read as markup.
+	function escapeHtml(str) {
+		return String(str).replace(
+			/[<>&'"]/g,
+			(c) =>
+				({
+					"<": "&lt;",
+					">": "&gt;",
+					"&": "&amp;",
+					"'": "&#39;",
+					'"': "&quot;",
+				})[c],
+		);
+	}
+
 	function markerTooltip(building) {
-		const name = building.name || "Unnamed building";
+		const name = escapeHtml(building.name || "Unnamed building");
 		return `${name}<br><span class="tooltip-coords">${building.lat.toFixed(
 			BUILDING_LATLNG_PRECISION,
 		)}, ${building.lng.toFixed(BUILDING_LATLNG_PRECISION)}</span>`;
