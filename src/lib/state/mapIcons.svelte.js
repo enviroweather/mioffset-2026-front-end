@@ -15,17 +15,17 @@ export const mapIcons = {
 	Cattle: {
 		iconUrl: "cattle.png",
 		iconSize: [77/1.5, 50/1.5],
-		iconAnchor: [38, 25],
+		iconAnchor: [38/1.5, 25/1.5],
 	},
 	Swine: {
 		iconUrl: "swine.png",
 		iconSize: [77/1.5, 50/1.5],
-		iconAnchor: [38, 25],
+		iconAnchor: [38/1.5, 25/1.5],
 	},
 	Poultry: {
 		iconUrl: "poultry.png",
 		iconSize: [77/1.5, 70/1.5],
-		iconAnchor: [38, 35],
+		iconAnchor: [38/1.5, 35/1.5],
 	},
 	Storage: {
 		iconUrl: "barn.png",
