@@ -6,13 +6,30 @@ import { normalizeTechnologies } from "$lib/utils/model/OdorEmissionFactor.js";
 
 const FORMAT_VERSION = 2;
 
+// btoa/atob only handle Latin-1, so text goes through UTF-8 bytes first.
+// Without this, a name like "Smith’s barn" (a curly quote phones insert on
+// their own) or "Barn — north" makes btoa throw and the link stops updating.
 function b64Encode(str) {
-	return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+	const bytes = new TextEncoder().encode(str);
+	let binary = "";
+	for (const byte of bytes) binary += String.fromCharCode(byte);
+	return btoa(binary)
+		.replace(/\+/g, "-")
+		.replace(/\//g, "_")
+		.replace(/=/g, "");
 }
 
 function b64Decode(str) {
 	const padded = str + "=".repeat((4 - (str.length % 4)) % 4);
-	return atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
+	const binary = atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
+	const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+	try {
+		return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+	} catch {
+		// Links made before the UTF-8 encoding stored Latin-1 directly (e.g. a
+		// bare "é" byte), which is not valid UTF-8. Read those as they were.
+		return binary;
+	}
 }
 
 function round(value) {
