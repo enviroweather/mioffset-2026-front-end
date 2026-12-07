@@ -776,9 +776,9 @@
 
 	/* Leaflet markers live outside the component tree, so these must be global. */
 	.map :global(.building-marker) {
-		transition:
-			filter 0.15s ease,
-			transform 0.15s ease;
+		/* No transform here: Leaflet positions markers with transform, so easing
+		   it makes them trail behind the map while panning, zooming or dragging. */
+		transition: filter 0.15s ease;
 		cursor: grab;
 		opacity: 80%;
 	}
