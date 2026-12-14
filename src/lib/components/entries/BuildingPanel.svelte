@@ -161,45 +161,6 @@
 				bind:value={selected.name}
 				placeholder="e.g. Egg Laying Hen Housing"
 			/>
-
-			<!-- Position can be dragged on the map, or typed in directly here -->
-			<div class="coords" role="group" aria-label="Building position">
-				<span class="coord">
-					<label class="coord-label" for="building-lat">Lat</label>
-					<input
-						id="building-lat"
-						class="coord-input"
-						type="number"
-						inputmode="decimal"
-						step="any"
-						min={-90}
-						max={90}
-						value={latDisplay}
-						oninput={(e) => (latDraft = e.currentTarget.value)}
-						onfocus={beginEditLat}
-						onblur={commitLat}
-						onkeydown={handleCoordKeydown}
-					/>
-				</span>
-				<span class="coord">
-					<label class="coord-label" for="building-lng">Lng</label>
-					<input
-						id="building-lng"
-						class="coord-input"
-						type="number"
-						inputmode="decimal"
-						step="any"
-						min={-180}
-						max={180}
-						value={lngDisplay}
-						oninput={(e) => (lngDraft = e.currentTarget.value)}
-						onfocus={beginEditLng}
-						onblur={commitLng}
-						onkeydown={handleCoordKeydown}
-					/>
-				</span>
-				<span class="coord-hint">or drag the marker</span>
-			</div>
 		</div>
 
 		<!-- Source type -->
@@ -239,6 +200,53 @@
 				<ManualForm building={selected} />
 			{/if}
 		{/key}
+
+		<!-- Position: styled like the FormWizard fields above. Can also be set by
+		     dragging the marker on the map. -->
+		<div class="coords" role="group" aria-labelledby="building-position-label">
+			<span class="coord-heading" id="building-position-label">Location</span>
+			<div class="coord-row">
+				<div class="coord">
+					<label class="coord-label" for="building-lat">Latitude</label>
+					<input
+						id="building-lat"
+						class="coord-input"
+						type="number"
+						inputmode="decimal"
+						step="any"
+						min={-90}
+						max={90}
+						value={latDisplay}
+						oninput={(e) => (latDraft = e.currentTarget.value)}
+						onfocus={beginEditLat}
+						onblur={commitLat}
+						onkeydown={handleCoordKeydown}
+						aria-describedby="building-coords-help"
+					/>
+				</div>
+				<div class="coord">
+					<label class="coord-label" for="building-lng">Longitude</label>
+					<input
+						id="building-lng"
+						class="coord-input"
+						type="number"
+						inputmode="decimal"
+						step="any"
+						min={-180}
+						max={180}
+						value={lngDisplay}
+						oninput={(e) => (lngDraft = e.currentTarget.value)}
+						onfocus={beginEditLng}
+						onblur={commitLng}
+						onkeydown={handleCoordKeydown}
+						aria-describedby="building-coords-help"
+					/>
+				</div>
+			</div>
+			<p class="coord-hint" id="building-coords-help">
+				Type coordinates or drag the marker on the map
+			</p>
+		</div>
 
 		<!-- Calculated columns, matching the worksheet -->
 		<dl class="calculated">
@@ -383,44 +391,57 @@
 		box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
 	}
 
+	/* Position - matches FormWizard's field, label and input styles */
 	.coords {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		align-self: center;
-		gap: 0.75rem;
-		font-size: 0.8rem;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
 
+	.coord-heading {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: #2c3e50;
+	}
+
+	.coord-row {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.5rem;
+	}
+
+	.coord {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		min-width: 0;
 	}
 
 	.coord-label {
+		font-size: 0.8rem;
 		color: #666;
-		margin-right: 0.25rem;
 	}
 
 	.coord-input {
+		padding: 0.55rem 0.65rem;
+		border: 1px solid #ccc;
+		border-radius: 4px;
+		font-size: 1rem;
 		font-family: inherit;
 		font-variant-numeric: tabular-nums;
-		color: #2c3e50;
-		font-weight: 600;
-		font-size: 0.8rem;
-		width: 5.5rem;
+		width: 100%;
 		box-sizing: border-box;
-		padding: 0.1rem 0.3rem;
-		border: 1px solid transparent;
-		border-radius: 3px;
-		background: transparent;
+		transition: all 0.3s ease;
 		-moz-appearance: textfield;
 		appearance: textfield;
 	}
 
 	.coord-input:hover {
-		border-color: #ccc;
+		border-color: #999;
 	}
 
 	.coord-input:focus {
 		border-color: var(--color-kelly-green);
-		background: white;
 		box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
 	}
 
@@ -432,8 +453,10 @@
 	}
 
 	.coord-hint {
+		margin: 0;
 		color: #666;
-		font-style: italic;
+		font-size: 0.82rem;
+		line-height: 1.4;
 	}
 
 	.remove-btn {
