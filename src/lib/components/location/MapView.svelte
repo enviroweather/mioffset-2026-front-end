@@ -153,6 +153,10 @@
 		if (!interactive) return;
 
 		L.control.layers(baseLayers, null, { position: "topleft" }).addTo(map);
+		// Leaflet leaves this icon-only toggle without a name
+		mapContainer
+			.querySelector(".leaflet-control-layers-toggle")
+			?.setAttribute("aria-label", "Choose basemap");
 		map.on("baselayerchange", (e) => {
 			// Leaflet already swapped the layer; just record the choice so it persists
 			// across pages. The $effect below no-ops because the layer is on the map.
@@ -253,7 +257,15 @@
 	}
 
 	function handleKeydown(e) {
-		if (e.key === "Escape" && appState.placing) appState.placing = false;
+		if (!appState.placing) return;
+		if (e.key === "Escape") appState.placing = false;
+
+		// Keyboard placement: drop at the map center while the map has focus.
+		if (e.key === "Enter" && !e.repeat && e.target === mapContainer) {
+			const { lat, lng } = map.getCenter();
+			placeBuilding(lat, lng);
+			appState.placing = false;
+		}
 	}
 
 	// --- GEOJSON Layer (Odor Footprint) ---
@@ -288,11 +300,16 @@
 			),
 			draggable: interactive,
 			autoPan: true,
+			alt: building.name || "Unnamed building",
 		}).addTo(map);
 
 		marker.on("click", (e) => {
 			L.DomEvent.stopPropagation(e); // don't let the map's click deselect it again
 			selectBuilding(building.id);
+		});
+
+		marker.on("keypress", (e) => {
+			if (e.originalEvent.key === "Enter") selectBuilding(building.id);
 		});
 
 		// dragend only, for two reasons: updating on every `drag` frame would
@@ -311,8 +328,24 @@
 		return marker;
 	}
 
+	// Leaflet renders tooltip content as HTML, and the name is free text the user
+	// types (or that arrives in a shared link), so it must not be read as markup.
+	function escapeHtml(str) {
+		return String(str).replace(
+			/[<>&'"]/g,
+			(c) =>
+				({
+					"<": "&lt;",
+					">": "&gt;",
+					"&": "&amp;",
+					"'": "&#39;",
+					'"': "&quot;",
+				})[c],
+		);
+	}
+
 	function markerTooltip(building) {
-		const name = building.name || "Unnamed building";
+		const name = escapeHtml(building.name || "Unnamed building");
 		return `${name}<br><span class="tooltip-coords">${building.lat.toFixed(
 			BUILDING_LATLNG_PRECISION,
 		)}, ${building.lng.toFixed(BUILDING_LATLNG_PRECISION)}</span>`;
@@ -403,6 +436,10 @@
 				if (current.lat !== building.lat || current.lng !== building.lng)
 					marker.setLatLng([building.lat, building.lng]);
 			}
+
+			// Screen reader name; set on both so it survives setIcon below.
+			marker.options.alt = building.name || "Unnamed building";
+			marker.getElement().alt = marker.options.alt;
 
 			// setIcon replaces the marker's DOM element, so only call it when the
 			// icon actually changes - otherwise every unrelated edit would rebuild
@@ -516,10 +553,12 @@
 
 <!-- Map Container -->
 <div class="map-wrapper">
-	<!-- svelte-ignore a11y_no_static_element_interactions -- drop target for the building palette; keyboard users place via the palette's click-to-arm mode -->
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -- drop target for the building palette; keyboard users place via the palette's click-to-arm mode -->
 	<div
 		bind:this={mapContainer}
 		class="map"
+		role="region"
+		aria-label="Site map"
 		class:blurred={appState.location.searching}
 		class:placing={appState.placing}
 		ondragover={handleDragOver}
@@ -537,7 +576,12 @@
 		<!-- Building Palette -->
 		{#if interactive}
 			<div class="overlay overlay-bottom" bind:this={paletteOverlay}>
-				<BuildingPalette onPlaceRequest={() => selectBuilding(null)} />
+				<BuildingPalette
+					onPlaceRequest={() => {
+						selectBuilding(null);
+						mapContainer.focus({ preventScroll: true });
+					}}
+				/>
 			</div>
 
 			<!-- Recenter -->
@@ -577,6 +621,13 @@
 	{#if appState.location.searching}
 		<div class="loading-overlay">
 			<LoadingIcon />
+		</div>
+	{/if}
+
+	{#if appState.windError}
+		<div class="wind-error" role="alert">
+			<span>{appState.windError}</span>
+			<button type="button" onclick={() => getAndRun()}>Retry</button>
 		</div>
 	{/if}
 </div>
@@ -620,6 +671,37 @@
 		left: 50%;
 		transform: translate(-50%, -50%);
 		z-index: 1001;
+	}
+
+	.wind-error {
+		position: absolute;
+		top: 1rem;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 1001;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		max-width: calc(100% - 2rem);
+		padding: 0.5rem 0.75rem;
+		background: #fef2f2;
+		border: 1px solid #ef4444;
+		border-radius: 8px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+		color: #991b1b;
+		font-size: 0.9rem;
+	}
+
+	.wind-error button {
+		flex-shrink: 0;
+		padding: 0.25rem 0.6rem;
+		background: white;
+		border: 1px solid #ef4444;
+		border-radius: 6px;
+		color: #991b1b;
+		font-family: inherit;
+		font-weight: 600;
+		cursor: pointer;
 	}
 
 	/* Overlays */
@@ -682,7 +764,7 @@
 
 	.recenter:disabled {
 		border-color: #ccc;
-		color: #999;
+		color: #666;
 		cursor: not-allowed;
 	}
 
@@ -694,9 +776,9 @@
 
 	/* Leaflet markers live outside the component tree, so these must be global. */
 	.map :global(.building-marker) {
-		transition:
-			filter 0.15s ease,
-			transform 0.15s ease;
+		/* No transform here: Leaflet positions markers with transform, so easing
+		   it makes them trail behind the map while panning, zooming or dragging. */
+		transition: filter 0.15s ease;
 		cursor: grab;
 		opacity: 80%;
 	}
@@ -709,6 +791,10 @@
 
 	.map :global(.centroid-marker) {
 		filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.9));
+	}
+
+	.map :global(.leaflet-bar a.leaflet-disabled) {
+		color: #666;
 	}
 
 	.map :global(.tooltip-coords) {

@@ -104,9 +104,9 @@
 	// Matches the stroke colors mapRenderLayers.js assigns on the map, so the
 	// exported file reads the same way in Google Earth as it does on screen.
 	const KML_COLORS = {
-		"1.5% Frequency": "#22c55e",
-		"3% Frequency": "#3b82f6",
-		"5% Frequency": "#ef4444",
+		"Frequency: 1.5%": "#22c55e",
+		"Frequency: 3%": "#3b82f6",
+		"Frequency: 5%": "#ef4444",
 		"Source Location": "#f59e0b",
 	};
 
@@ -175,6 +175,10 @@
 		downloadBlob(blob, "odor_footprint.kml");
 	}
 </script>
+
+<svelte:head>
+	<title>Odor Footprint Report - Michigan OFFSet</title>
+</svelte:head>
 
 <div class="print-page">
 	<!-- Screen-only controls -->
@@ -310,7 +314,7 @@
 
 	.shapefile-btn,
 	.kml-btn {
-		background-color: #00897b;
+		background-color: #00796b;
 		color: white;
 	}
 
@@ -321,7 +325,8 @@
 
 	.shapefile-btn:disabled,
 	.kml-btn:disabled {
-		background-color: #90a4ae;
+		background-color: #e0e0e0;
+		color: #595959;
 		cursor: not-allowed;
 	}
 
@@ -386,7 +391,7 @@
 		margin: 0 0 0.75rem 0;
 		font-size: 1.1rem;
 		color: #2c3e50;
-		border-bottom: 2px solid #4caf50;
+		border-bottom: 2px solid var(--color-kelly-green);
 		padding-bottom: 0.4rem;
 	}
 

@@ -36,17 +36,6 @@ function geo2JSON(geography){
 
 }
 
-function findMinMax(arr: number[][]): { min: number; max: number } {
-    // Flatten the array
-    const flatArray = arr.reduce((acc, val) => acc.concat(val), []);
-    
-    // Find minimum and maximum
-    const min = Math.min(...flatArray);
-    const max = Math.max(...flatArray);
-    
-    return { min, max };
-}
-
 function indexOfMin(arr: number[][]): [number, number ] {
     var min_i = 0;
     var min_j = 0;
@@ -57,16 +46,6 @@ function indexOfMin(arr: number[][]): [number, number ] {
         }
     }
     return [min_i, min_j];
-}
-
-// TODO ensure this runs only once 
-const latBounds = findMinMax(LAT)
-const lonBounds = findMinMax(LON)
-
-function inBounds(lat, lon){
-    // this is really inefficient to calc this every time
-    return(( lat <  latBounds.min || lat > latBounds.max  ) || ( lon < lonBounds.min || lon > lonBounds.max )) 
-
 }
 
 function closestGridPoint(lat, lon){

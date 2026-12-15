@@ -161,45 +161,6 @@
 				bind:value={selected.name}
 				placeholder="e.g. Egg Laying Hen Housing"
 			/>
-
-			<!-- Position can be dragged on the map, or typed in directly here -->
-			<div class="coords" aria-label="Building position">
-				<span class="coord">
-					<label class="coord-label" for="building-lat">Lat</label>
-					<input
-						id="building-lat"
-						class="coord-input"
-						type="number"
-						inputmode="decimal"
-						step="any"
-						min={-90}
-						max={90}
-						value={latDisplay}
-						oninput={(e) => (latDraft = e.currentTarget.value)}
-						onfocus={beginEditLat}
-						onblur={commitLat}
-						onkeydown={handleCoordKeydown}
-					/>
-				</span>
-				<span class="coord">
-					<label class="coord-label" for="building-lng">Lng</label>
-					<input
-						id="building-lng"
-						class="coord-input"
-						type="number"
-						inputmode="decimal"
-						step="any"
-						min={-180}
-						max={180}
-						value={lngDisplay}
-						oninput={(e) => (lngDraft = e.currentTarget.value)}
-						onfocus={beginEditLng}
-						onblur={commitLng}
-						onkeydown={handleCoordKeydown}
-					/>
-				</span>
-				<span class="coord-hint">or drag the marker</span>
-			</div>
 		</div>
 
 		<!-- Source type -->
@@ -208,17 +169,20 @@
 				<button
 					class="tab"
 					class:active={selected.formType === "animal"}
+					aria-pressed={selected.formType === "animal"}
 					onclick={() => setBuildingType(selected.id, "animal")}>Animal</button
 				>
 				<button
 					class="tab"
 					class:active={selected.formType === "storage"}
+					aria-pressed={selected.formType === "storage"}
 					onclick={() => setBuildingType(selected.id, "storage")}
 					>Storage</button
 				>
 				<button
 					class="tab"
 					class:active={selected.formType === "manual"}
+					aria-pressed={selected.formType === "manual"}
 					onclick={() => setBuildingType(selected.id, "manual")}>Manual</button
 				>
 			</div>
@@ -236,6 +200,53 @@
 				<ManualForm building={selected} />
 			{/if}
 		{/key}
+
+		<!-- Position: styled like the FormWizard fields above. Can also be set by
+		     dragging the marker on the map. -->
+		<div class="coords" role="group" aria-labelledby="building-position-label">
+			<span class="coord-heading" id="building-position-label">Location</span>
+			<div class="coord-row">
+				<div class="coord">
+					<label class="coord-label" for="building-lat">Latitude</label>
+					<input
+						id="building-lat"
+						class="coord-input"
+						type="number"
+						inputmode="decimal"
+						step="any"
+						min={-90}
+						max={90}
+						value={latDisplay}
+						oninput={(e) => (latDraft = e.currentTarget.value)}
+						onfocus={beginEditLat}
+						onblur={commitLat}
+						onkeydown={handleCoordKeydown}
+						aria-describedby="building-coords-help"
+					/>
+				</div>
+				<div class="coord">
+					<label class="coord-label" for="building-lng">Longitude</label>
+					<input
+						id="building-lng"
+						class="coord-input"
+						type="number"
+						inputmode="decimal"
+						step="any"
+						min={-180}
+						max={180}
+						value={lngDisplay}
+						oninput={(e) => (lngDraft = e.currentTarget.value)}
+						onfocus={beginEditLng}
+						onblur={commitLng}
+						onkeydown={handleCoordKeydown}
+						aria-describedby="building-coords-help"
+					/>
+				</div>
+			</div>
+			<p class="coord-hint" id="building-coords-help">
+				Type coordinates or drag the marker on the map
+			</p>
+		</div>
 
 		<!-- Calculated columns, matching the worksheet -->
 		<dl class="calculated">
@@ -301,7 +312,7 @@
 
 	.empty-note {
 		font-size: 0.82rem;
-		color: #888;
+		color: #666;
 		border-left: 3px solid var(--color-kelly-green);
 		padding-left: 0.6rem;
 	}
@@ -344,7 +355,7 @@
 
 	/* Header */
 	.panel-header {
-		border-bottom: 2px solid #4caf50;
+		border-bottom: 2px solid var(--color-kelly-green);
 		padding-bottom: 0.5rem;
 		display: flex;
 		flex-direction: column;
@@ -376,50 +387,61 @@
 	}
 
 	.name-input:focus {
-		outline: none;
-		border-color: #4caf50;
+		border-color: var(--color-kelly-green);
 		box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
 	}
 
+	/* Position - matches FormWizard's field, label and input styles */
 	.coords {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		align-self: center;
-		gap: 0.75rem;
-		font-size: 0.8rem;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
 
+	.coord-heading {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: #2c3e50;
+	}
+
+	.coord-row {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.5rem;
+	}
+
+	.coord {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		min-width: 0;
 	}
 
 	.coord-label {
-		color: #888;
-		margin-right: 0.25rem;
+		font-size: 0.8rem;
+		color: #666;
 	}
 
 	.coord-input {
+		padding: 0.55rem 0.65rem;
+		border: 1px solid #ccc;
+		border-radius: 4px;
+		font-size: 1rem;
 		font-family: inherit;
 		font-variant-numeric: tabular-nums;
-		color: #2c3e50;
-		font-weight: 600;
-		font-size: 0.8rem;
-		width: 5.5rem;
+		width: 100%;
 		box-sizing: border-box;
-		padding: 0.1rem 0.3rem;
-		border: 1px solid transparent;
-		border-radius: 3px;
-		background: transparent;
+		transition: all 0.3s ease;
 		-moz-appearance: textfield;
 		appearance: textfield;
 	}
 
 	.coord-input:hover {
-		border-color: #ccc;
+		border-color: #999;
 	}
 
 	.coord-input:focus {
-		outline: none;
-		border-color: #4caf50;
-		background: white;
+		border-color: var(--color-kelly-green);
 		box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
 	}
 
@@ -431,8 +453,10 @@
 	}
 
 	.coord-hint {
-		color: #aaa;
-		font-style: italic;
+		margin: 0;
+		color: #666;
+		font-size: 0.82rem;
+		line-height: 1.4;
 	}
 
 	.remove-btn {
@@ -479,8 +503,8 @@
 
 	.tab:hover,
 	.tab.active {
-		color: #4caf50;
-		border-bottom-color: #4caf50;
+		color: var(--color-kelly-green);
+		border-bottom-color: var(--color-kelly-green);
 	}
 
 	.subtitle {
@@ -516,7 +540,7 @@
 	.calc-item dt {
 		font-size: 0.72rem;
 		font-weight: 600;
-		color: #888;
+		color: #666;
 		letter-spacing: 0.3px;
 	}
 
@@ -558,17 +582,17 @@
 	}
 
 	.btn-primary:hover {
-		background-color: #008934;
+		background-color: #1b5e20;
 		box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
 	}
 
 	.btn-secondary {
-		background-color: #95a5a6;
+		background-color: #5f6b6d;
 		color: white;
 	}
 
 	.btn-secondary:hover {
-		background-color: #7f8c8d;
+		background-color: #4a5556;
 	}
 
 	.site-total {
